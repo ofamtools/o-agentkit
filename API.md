@@ -767,6 +767,7 @@ Package transcript reads the conversations that agent tools save on disk: what t
 
 ### Constants
 ```go
+const DefaultContextTailBytes int64 = 512 << 10
 const (
 	// Tail is how much of the end of a conversation is read when Mabuchii first sees it. It
 	// holds hours of work; a file can have hundreds of megabytes.
@@ -775,7 +776,9 @@ const (
 ```
 
 ### Functions
+- `func DefaultContextWindow(model string) int64` — DefaultContextWindow returns the baseline context window size in tokens for model, or 200,000 when model is unrecognized.
 - `func Find(home, tool string, since time.Time) []string` — Find lists the conversations of a tool that were written to since a time, newest first.
+- `func FormatContextTokens(n int64) string` — FormatContextTokens formats a token count compactly (e.g. "84k", "1.0M", "512").
 - `func Helpers(tool, path string) map[string]string` — Helpers are the conversations of the subagents of one, with their names where the tool saves them. Claude keeps them in a folder beside it.
 - `func JoinAnswers(before, more string) string`
 - `func LastAnswer(tool, path string) string` — LastAnswer reads the answer to the last prompt of a conversation, as far as it goes.
@@ -786,6 +789,21 @@ const (
 - `func Typed(raw string) string` — Typed is what the person typed: the prompt without the text that the tool put around it. It is "" for a message that is only such text.
 
 ### Types
+#### `type ContextUsage`
+ContextUsage reports the latest observed prompt-context fill for an agent session.
+```go
+type ContextUsage struct {
+	Model		string		`json:"model,omitempty"`
+	UsedTokens	int64		`json:"usedTokens"`
+	OutputTokens	int64		`json:"outputTokens,omitempty"`
+	WindowTokens	int64		`json:"windowTokens,omitempty"`
+	Percent		float64		`json:"percent,omitempty"`
+	UpdatedAt	time.Time	`json:"updatedAt,omitempty"`
+}
+```
+- `func ParseContextUsageLine(tool string, line []byte, windowLookup func(model string) int64) (ContextUsage, bool)` — ParseContextUsageLine extracts a ContextUsage sample from a single JSONL transcript line.
+- `func ReadContextUsage(tool, path string, tailBytes int64, windowLookup func(model string) int64) (ContextUsage, bool)` — ReadContextUsage scans the tail of a saved conversation transcript in reverse to return the most recent ContextUsage snapshot in O(tail) time without re-parsing the full file.
+
 #### `type Exchange`
 Exchange is one prompt of the person and what the agent wrote for it.
 ```go
