@@ -798,6 +798,7 @@ type Exchange struct {
 - `func (x *Exchange) ByRest() bool`
 - `func (x *Exchange) Done() bool`
 - `func (x *Exchange) End() time.Time`
+- `func (x *Exchange) Finals() []string` — Finals are the agent's final texts in chronological order, trimmed and deduplicated with the same semantics as Answer.
 - `func (x *Exchange) ID() string`
 - `func (x *Exchange) Local() bool`
 - `func (x *Exchange) Prompt() string`

@@ -44,6 +44,35 @@ func (x *Exchange) clone() Exchange { return *x }
 // Said are the texts the agent wrote before its final one.
 func (x *Exchange) Said() []string { return slices.Clone(x.said) }
 
+// Finals are the agent's final texts in chronological order, trimmed and
+// deduplicated with the same semantics as Answer.
+func (x *Exchange) Finals() []string {
+	if len(x.finals) == 0 {
+		return nil
+	}
+	var out []string
+	joined := ""
+	for _, raw := range x.finals {
+		text := strings.TrimSpace(raw)
+		switch {
+		case text == "" || joined == text || strings.HasSuffix(joined, answerGoesOn+text):
+			continue
+		case joined == "":
+			out = append(out, text)
+			joined = text
+		case strings.HasPrefix(text, joined+answerGoesOn):
+			if tail := strings.TrimSpace(strings.TrimPrefix(text, joined+answerGoesOn)); tail != "" {
+				out = append(out, tail)
+			}
+			joined = text
+		default:
+			out = append(out, text)
+			joined += answerGoesOn + text
+		}
+	}
+	return out
+}
+
 // Answer is the agent's final text. An agent that went on after background work has come
 // to an end more than once; its texts are joined as the hooks join them.
 func (x *Exchange) Answer() string {

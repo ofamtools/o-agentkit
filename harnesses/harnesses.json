@@ -144,6 +144,29 @@
       }
     },
     {
+      "id": "pi",
+      "title": "Pi",
+      "binary": "pi",
+      "model": "default",
+      "effort": "high",
+      "mode": "pty",
+      "interactiveArgs": "",
+      "batchArgs": "-p",
+      "modelArgs": "--model {model}",
+      "helperModel": "",
+      "answerArgs": "-p --no-tools --no-session --no-skills --no-prompt-templates --no-context-files --no-extensions --no-themes --thinking low --system-prompt {system} {model} {prompt}",
+      "brand": "",
+      "online": "by model",
+      "modelNames": "",
+      "keepsTypingAtWork": true,
+      "description": "Pi multi-model CLI agent",
+      "runnable": true,
+      "transcriptFormat": {
+        "files": ".pi/agent/sessions/*/*.jsonl",
+        "sessionStrategy": "uuid_suffix"
+      }
+    },
+    {
       "id": "shell",
       "title": "Interactive Shell",
       "binary": "zsh",

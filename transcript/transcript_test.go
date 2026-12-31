@@ -3,6 +3,7 @@ package transcript
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -89,6 +90,11 @@ next > Half (stopped)`},
 {"type":"message","id":"e3","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Pong."}]}}
 {"type":"message","id":"e4","message":{"role":"user","attribution":"agent","content":[{"type":"text","text":"from a subagent"}]}}
 `, "ping > Wait. > Pong."},
+		"pi": {"pi", `{"type":"session","version":3,"id":"s"}
+{"type":"message","id":"e1","message":{"role":"user","content":[{"type":"text","text":"ping"}]}}
+{"type":"message","id":"e2","message":{"role":"assistant","stopReason":"toolUse","content":[{"type":"text","text":"Wait."},{"type":"toolCall"}]}}
+{"type":"message","id":"e3","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Pong."}]}}
+`, "ping > Wait. > Pong."},
 	} {
 		path := filepath.Join(t.TempDir(), "talk.jsonl")
 		// In two parts, cut inside a line, as the tool writes while Mabuchii reads.
@@ -163,7 +169,90 @@ func TestFindSeesOnlyRecentConversationsOfTheTool(t *testing.T) {
 	if got := SessionOf("antigravity", agy); got != "c1" {
 		t.Errorf("session %q", got)
 	}
-	if Find("", "claude", time.Time{}) != nil || Saves("shell") || !Saves("agy") {
+	if Find("", "claude", time.Time{}) != nil || Saves("shell") || !Saves("agy") || !Saves("pi") {
 		t.Error("a shell saves nothing, and no home has no conversations")
 	}
+}
+
+func TestExchangeFinals(t *testing.T) {
+	t.Run("empty", func(t *testing.T) {
+		var x Exchange
+		if got := x.Finals(); len(got) != 0 {
+			t.Fatalf("Finals() = %v, want empty", got)
+		}
+	})
+
+	t.Run("single reply", func(t *testing.T) {
+		x := Exchange{finals: []string{"  Done.  "}}
+		want := []string{"Done."}
+		got := x.Finals()
+		if !slices.Equal(got, want) {
+			t.Fatalf("Finals() = %v, want %v", got, want)
+		}
+		if gotAns := x.Answer(); gotAns != "Done." {
+			t.Fatalf("Answer() = %q, want %q", gotAns, "Done.")
+		}
+		// Mutating returned slice must not affect Exchange.
+		got[0] = "tampered"
+		if after := x.Finals(); !slices.Equal(after, want) {
+			t.Fatalf("after caller mutation, Finals() = %v, want %v", after, want)
+		}
+	})
+
+	t.Run("multi reply from transcript", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "talk.jsonl")
+		lines := `{"type":"user","promptId":"p1","message":{"content":"build"}}
+{"type":"assistant","message":{"id":"m1","stop_reason":"end_turn","content":[{"type":"text","text":"Started."}]}}
+{"type":"user","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>x</task-notification>"}}
+{"type":"assistant","message":{"id":"m2","stop_reason":"end_turn","content":[{"type":"text","text":"Built."}]}}
+{"type":"user","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>y</task-notification>"}}
+{"type":"assistant","message":{"id":"m3","stop_reason":"end_turn","content":[{"type":"text","text":"Verified."}]}}
+`
+		if err := os.WriteFile(path, []byte(lines), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		r, err := Open("claude", path)
+		if err != nil || r.Read(0) != nil {
+			t.Fatalf("Open/Read: %v", err)
+		}
+		exs := r.Exchanges()
+		if len(exs) != 1 {
+			t.Fatalf("got %d exchanges, want 1", len(exs))
+		}
+		want := []string{"Started.", "Built.", "Verified."}
+		got := exs[0].Finals()
+		if !slices.Equal(got, want) {
+			t.Fatalf("Finals() = %v, want %v", got, want)
+		}
+		if strings.Join(got, answerGoesOn) != exs[0].Answer() {
+			t.Fatalf("Join(Finals) = %q, Answer = %q", strings.Join(got, answerGoesOn), exs[0].Answer())
+		}
+	})
+
+	t.Run("duplicate and blank replies match Answer dedup", func(t *testing.T) {
+		x := Exchange{
+			finals: []string{
+				"  ",
+				"First.",
+				"  First.  ",
+				"Second.",
+				"Second.",
+				"First." + answerGoesOn + "Second." + answerGoesOn + "Third.",
+				"Third.",
+				"First.",
+			},
+		}
+		want := []string{"First.", "Second.", "Third.", "First."}
+		got := x.Finals()
+		if !slices.Equal(got, want) {
+			t.Fatalf("Finals() = %v, want %v", got, want)
+		}
+		if strings.Join(got, answerGoesOn) != x.Answer() {
+			t.Fatalf("Join(Finals) = %q, Answer = %q", strings.Join(got, answerGoesOn), x.Answer())
+		}
+		got[1] = "mutated"
+		if after := x.Finals(); !slices.Equal(after, want) {
+			t.Fatalf("after caller mutation, Finals() = %v, want %v", after, want)
+		}
+	})
 }

@@ -25,6 +25,7 @@ var formats = map[string]format{
 	"codex":       {files: harnesses.TranscriptFiles("codex"), read: readCodex, steps: stepsCodex},
 	"antigravity": {files: harnesses.TranscriptFiles("antigravity"), read: readAntigravity, steps: stepsAntigravity},
 	"omp":         {files: harnesses.TranscriptFiles("omp"), read: readOmp},
+	"pi":          {files: harnesses.TranscriptFiles("pi"), read: readOmp},
 }
 
 // Tool is the plain name of an agent tool, or "" for anything else.
