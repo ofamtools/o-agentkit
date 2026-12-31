@@ -26,7 +26,7 @@ const (
 	AlwaysDanger               // it is held by the rule alone
 )
 
-// Facts is what Bright knows about a message beyond its text.
+// Facts is what Mabuchii knows about a message beyond its text.
 type Facts struct {
 	Answered bool // the user has recently said yes to the sender, or answered its question
 	Repeats  int  // how often the sender has sent this text within the hour, with this one

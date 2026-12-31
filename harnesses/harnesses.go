@@ -15,7 +15,7 @@ import (
 //go:embed harnesses.json
 var rawJSON []byte
 
-// HookSpec describes where and how Bright installs hooks for a harness CLI.
+// HookSpec describes where and how Mabuchii installs hooks for a harness CLI.
 type HookSpec struct {
 	File    string   `json:"file"`
 	Timeout int      `json:"timeout"`

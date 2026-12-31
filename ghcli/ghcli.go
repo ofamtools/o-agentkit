@@ -1,4 +1,4 @@
-// Package ghcli centralizes how Bright locates, configures, and invokes the GitHub CLI (gh)
+// Package ghcli centralizes how Mabuchii locates, configures, and invokes the GitHub CLI (gh)
 // and reads gh's own hosts.yml configuration.
 package ghcli
 

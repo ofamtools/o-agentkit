@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	// Tail is how much of the end of a conversation is read when Bright first sees it. It
+	// Tail is how much of the end of a conversation is read when Mabuchii first sees it. It
 	// holds hours of work; a file can have hundreds of megabytes.
 	Tail = 8 << 20
 
@@ -34,7 +34,7 @@ type Reader struct {
 func Open(tool, path string) (*Reader, error) {
 	f, ok := formats[Tool(tool)]
 	if !ok || f.read == nil {
-		return nil, errors.New("Bright cannot read the conversations of " + tool)
+		return nil, errors.New("Mabuchii cannot read the conversations of " + tool)
 	}
 	if !filepath.IsAbs(path) || filepath.Ext(path) != ".jsonl" {
 		return nil, errors.New("not a conversation: " + path)

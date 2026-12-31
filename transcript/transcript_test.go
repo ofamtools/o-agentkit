@@ -91,7 +91,7 @@ next > Half (stopped)`},
 `, "ping > Wait. > Pong."},
 	} {
 		path := filepath.Join(t.TempDir(), "talk.jsonl")
-		// In two parts, cut inside a line, as the tool writes while Bright reads.
+		// In two parts, cut inside a line, as the tool writes while Mabuchii reads.
 		half := len(tc.lines) / 2
 		if err := os.WriteFile(path, []byte(tc.lines[:half]), 0o600); err != nil {
 			t.Fatal(err)

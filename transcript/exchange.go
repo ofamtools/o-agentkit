@@ -119,7 +119,7 @@ type conversation struct {
 	heard   []*Exchange
 	turn    string // the ID that Codex gives to a run
 	stamp   time.Time
-	stops   []time.Time // when Bright heard that the agent stopped
+	stops   []time.Time // when Mabuchii heard that the agent stopped
 	runs    []string    // the IDs of all runs, in their order
 	line    waitingLine
 }

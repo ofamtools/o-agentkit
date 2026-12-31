@@ -75,7 +75,7 @@ func Open(ctx context.Context, at Endpoint) (*Client, error) {
 	result, err := c.call(ctx, "initialize", map[string]any{
 		"protocolVersion": protocolVersion,
 		"capabilities":    map[string]any{},
-		"clientInfo":      map[string]any{"name": "bright", "version": "1"},
+		"clientInfo":      map[string]any{"name": "mabuchii", "version": "1"},
 	})
 	if err != nil {
 		return nil, err

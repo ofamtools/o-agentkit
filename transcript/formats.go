@@ -17,7 +17,7 @@ import (
 type format struct {
 	files string // under the home directory
 	read  func(c *conversation, line []byte)
-	steps func(w *workLog, line []byte) // nil: Bright cannot tell where it works
+	steps func(w *workLog, line []byte) // nil: Mabuchii cannot tell where it works
 }
 
 var formats = map[string]format{
@@ -35,7 +35,7 @@ func Tool(name string) string {
 	return ""
 }
 
-// Saves reports whether Bright can read the saved conversations of a tool.
+// Saves reports whether Mabuchii can read the saved conversations of a tool.
 func Saves(tool string) bool {
 	_, ok := formats[Tool(tool)]
 	return ok

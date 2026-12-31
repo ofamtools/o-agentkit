@@ -133,7 +133,7 @@ func TestTroubleIsSaidInPlainWordsWithoutTheToken(t *testing.T) {
 
 func TestConfiguredBinCwdConfigDirAndHostForWatcher(t *testing.T) {
 	t.Setenv("MAB_NO_EXEC", "")
-	t.Setenv("BRIGHT_NO_EXEC", "0")
+	t.Setenv("MABUCHII_NO_EXEC", "0")
 	tmp := t.TempDir()
 	if eval, err := filepath.EvalSymlinks(tmp); err == nil {
 		tmp = eval
@@ -190,7 +190,7 @@ func TestConfiguredBinCwdConfigDirAndHostForWatcher(t *testing.T) {
 
 func TestGitHubIsReadOnlyAfterAllowExec(t *testing.T) {
 	t.Setenv("MAB_NO_EXEC", "")
-	t.Setenv("BRIGHT_NO_EXEC", "")
+	t.Setenv("MABUCHII_NO_EXEC", "")
 	src := New()
 	if _, err := src.Accounts(t.Context()); err == nil || !strings.Contains(err.Error(), "may not run gh") {
 		t.Fatalf("Accounts() of a new Source = %v, want guard error", err)
@@ -198,22 +198,22 @@ func TestGitHubIsReadOnlyAfterAllowExec(t *testing.T) {
 	if _, err := src.ghToken(t.Context(), "octocat"); err == nil || !strings.Contains(err.Error(), "may not run gh") {
 		t.Fatalf("ghToken() of a new Source = %v, want guard error", err)
 	}
-	t.Setenv("BRIGHT_NO_EXEC", "0")
+	t.Setenv("MABUCHII_NO_EXEC", "0")
 	if !src.mayRun() {
-		t.Error("mayRun() = false with BRIGHT_NO_EXEC=0, want true")
+		t.Error("mayRun() = false with MABUCHII_NO_EXEC=0, want true")
 	}
 	t.Setenv("MAB_NO_EXEC", "1")
 	if src.mayRun() {
-		t.Error("mayRun() = true with MAB_NO_EXEC=1, want false (MAB_NO_EXEC overrides BRIGHT_NO_EXEC)")
+		t.Error("mayRun() = true with MAB_NO_EXEC=1, want false (MAB_NO_EXEC overrides MABUCHII_NO_EXEC)")
 	}
 	t.Setenv("MAB_NO_EXEC", "")
 	src.AllowExec()
-	t.Setenv("BRIGHT_NO_EXEC", "")
+	t.Setenv("MABUCHII_NO_EXEC", "")
 	if !src.mayRun() {
 		t.Error("mayRun() = false after AllowExec, want true")
 	}
-	t.Setenv("BRIGHT_NO_EXEC", "1")
+	t.Setenv("MABUCHII_NO_EXEC", "1")
 	if src.mayRun() {
-		t.Error("mayRun() = true with BRIGHT_NO_EXEC=1, want false")
+		t.Error("mayRun() = true with MABUCHII_NO_EXEC=1, want false")
 	}
 }

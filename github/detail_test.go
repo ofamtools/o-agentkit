@@ -49,7 +49,7 @@ func TestOnePullRequestIsReadWithFilesCommitsChecksAndComments(t *testing.T) {
 	}))
 	defer srv.Close()
 	src := NewWith(srv.URL+"/graphql", nil, func(context.Context, string) (string, error) { return "sekret", nil })
-	src.SetUserAgent("bright")
+	src.SetUserAgent("mabuchii")
 	body, res, err := src.DetailJSON(t.Context(), "jo-work", "https://github.com/acme/shop/pull/412")
 	if err != nil {
 		t.Fatal(err)
@@ -57,8 +57,8 @@ func TestOnePullRequestIsReadWithFilesCommitsChecksAndComments(t *testing.T) {
 	if strings.Join(asked, ", ") != "POST /graphql, GET /repos/acme/shop/pulls/412/files" || res.Used != 2 {
 		t.Fatalf("asked %v, used %d: it only reads, in two calls", asked, res.Used)
 	}
-	if userAgents[0] != "bright" || userAgents[1] != "bright" {
-		t.Errorf("userAgents = %v, want bright", userAgents)
+	if userAgents[0] != "mabuchii" || userAgents[1] != "mabuchii" {
+		t.Errorf("userAgents = %v, want mabuchii", userAgents)
 	}
 	var d PullDetail
 	if err := json.Unmarshal(body, &d); err != nil {

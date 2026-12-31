@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-// CollectProviderUsage runs the read-only local collector for one provider and merges Bright store activity.
+// CollectProviderUsage runs the read-only local collector for one provider and merges Mabuchii store activity.
 func CollectProviderUsage(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) ProviderUsageSpec {
 	opts = normalizeCollectOptions(opts)
 	norm := NormalizeProvider(provider)
@@ -54,7 +54,7 @@ func normalizeCollectOptions(opts ProviderUsageCollectOptions) ProviderUsageColl
 	if opts.EnvLookup == nil {
 		opts.EnvLookup = os.LookupEnv
 	}
-	if v, ok := opts.EnvLookup("BRIGHT_NO_EXEC"); ok && truthy(v) {
+	if v, ok := opts.EnvLookup("MABUCHII_NO_EXEC"); ok && truthy(v) {
 		opts.DisableExec = true
 	}
 	if v, ok := opts.EnvLookup("MAB_NO_EXEC"); ok && truthy(v) {
@@ -68,7 +68,7 @@ func collectActivityOnlyUsage(provider string, opts ProviderUsageCollectOptions,
 	hasAct := act.TurnCount > 0 || act.SummaryCount > 0
 	source := "none"
 	if hasAct {
-		source = "bright-store"
+		source = "mabuchii-store"
 	}
 	return ProviderUsageSpec{
 		ID:           ProviderRecordID(provider),
@@ -129,7 +129,7 @@ func collectGoogleUsage(ctx context.Context, opts ProviderUsageCollectOptions, a
 	hasQuota := false
 	hasLocalActivity := false
 
-	// 1. Optional local `agy usage --json` CLI (skipped when DisableExec / BRIGHT_NO_EXEC=1).
+	// 1. Optional local `agy usage --json` CLI (skipped when DisableExec / MABUCHII_NO_EXEC=1).
 	if raw, ok := runLocalCLI(ctx, opts, "agy", "usage", "--json"); ok {
 		var parsed agyUsageOutput
 		if err := json.Unmarshal(raw, &parsed); err == nil && len(parsed.Command.Data.Groups) > 0 {
@@ -268,14 +268,14 @@ func collectGoogleUsage(ctx context.Context, opts ProviderUsageCollectOptions, a
 		}
 	}
 
-	// 3. Merge Bright SQLite activity.
+	// 3. Merge Mabuchii SQLite activity.
 	storeTokens := act.ExplicitTokens + act.EstimatedTokens
 	if storeTokens > 0 {
 		spec.TokensUsed += storeTokens
 	}
 	hasStoreAct := act.TurnCount > 0 || act.SummaryCount > 0
 	if hasStoreAct {
-		sources = append(sources, "bright-store")
+		sources = append(sources, "mabuchii-store")
 		notes = append(notes, formatStoreActivityNote(act))
 	}
 
@@ -392,7 +392,7 @@ func collectAnthropicUsage(opts ProviderUsageCollectOptions, act StoreActivity) 
 	}
 	hasStoreAct := act.TurnCount > 0 || act.SummaryCount > 0
 	if hasStoreAct {
-		sources = append(sources, "bright-store")
+		sources = append(sources, "mabuchii-store")
 		notes = append(notes, formatStoreActivityNote(act))
 	}
 
@@ -546,7 +546,7 @@ func collectOpenAIUsage(opts ProviderUsageCollectOptions, act StoreActivity) Pro
 	}
 	hasStoreAct := act.TurnCount > 0 || act.SummaryCount > 0
 	if hasStoreAct {
-		sources = append(sources, "bright-store")
+		sources = append(sources, "mabuchii-store")
 		notes = append(notes, formatStoreActivityNote(act))
 	}
 
@@ -713,7 +713,7 @@ func formatStoreActivityNote(act StoreActivity) string {
 	if len(parts) == 0 {
 		return ""
 	}
-	return "bright store: " + strings.Join(parts, ", ")
+	return "mabuchii store: " + strings.Join(parts, ", ")
 }
 
 func joinSources(sources []string) string {

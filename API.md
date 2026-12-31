@@ -113,7 +113,7 @@ type Danger int
 ```
 
 #### `type Facts`
-Facts is what Bright knows about a message beyond its text.
+Facts is what Mabuchii knows about a message beyond its text.
 ```go
 type Facts struct {
 	Answered	bool
@@ -137,7 +137,7 @@ type Finding struct {
 
 ## `ofam.dev/o-agentkit/ghcli` (`package ghcli`)
 
-Package ghcli centralizes how Bright locates, configures, and invokes the GitHub CLI (gh) and reads gh's own hosts.yml configuration.
+Package ghcli centralizes how Mabuchii locates, configures, and invokes the GitHub CLI (gh) and reads gh's own hosts.yml configuration.
 
 ### Functions
 - `func ActiveLogin(cfg Config, mayReadDefault bool) string` — ActiveLogin reads the active login for Host(cfg) from hosts.yml without contacting GitHub. Returns "" when an env token overrides hosts.yml or when no active login is found.
@@ -435,7 +435,7 @@ type Definition struct {
 - `func (d Definition) TranscriptProps() map[string]any` — TranscriptProps returns a JSON-friendly map representation of TranscriptFormat, or nil.
 
 #### `type HookSpec`
-HookSpec describes where and how Bright installs hooks for a harness CLI.
+HookSpec describes where and how Mabuchii installs hooks for a harness CLI.
 ```go
 type HookSpec struct {
 	File	string		`json:"file"`
@@ -482,7 +482,7 @@ const (
 ```
 
 ### Functions
-- `func AggregateStoreActivity(turns, summaries []ActivityRecord, now time.Time) map[string]StoreActivity` — AggregateStoreActivity aggregates Bright's own SQLite turn and summary_report records by provider.
+- `func AggregateStoreActivity(turns, summaries []ActivityRecord, now time.Time) map[string]StoreActivity` — AggregateStoreActivity aggregates Mabuchii's own SQLite turn and summary_report records by provider.
 - `func ComputeUsageStatus(dailyPct, weeklyPct, sessionPct float64, hasQuota, hasActivity bool) string` — ComputeUsageStatus maps usage percentages and observed activity into a canonical status.
 - `func FormatRefreshMessage(specs []ProviderUsageSpec, warnings, exhausted []string) string` — FormatRefreshMessage builds a short, unclipped status-bar summary for usage.refresh.
 - `func FormatUsageSummaryLine(spec ProviderUsageSpec) string` — FormatUsageSummaryLine produces a compact scannable single-line breakdown for one provider.
@@ -591,12 +591,12 @@ type ProviderUsageSpec struct {
 }
 ```
 - `func CollectEnriched(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) (ProviderUsageSpec, map[string]any)` — CollectEnriched runs local read-only collection once for provider, merges store activity, and returns both the canonical ProviderUsageSpec and the full typed property map persis...
-- `func CollectProviderUsage(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) ProviderUsageSpec` — CollectProviderUsage runs the read-only local collector for one provider and merges Bright store activity.
+- `func CollectProviderUsage(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) ProviderUsageSpec` — CollectProviderUsage runs the read-only local collector for one provider and merges Mabuchii store activity.
 - `func ParseProviderUsage(rec ActivityRecord) ProviderUsageSpec` — ParseProviderUsage parses a kind="provider_usage" Record into a ProviderUsageSpec.
 - `func (s ProviderUsageSpec) ToProps() map[string]any` — ToProps converts ProviderUsageSpec into store record properties.
 
 #### `type StoreActivity`
-StoreActivity summarizes Bright's own SQLite turn and summary_report records per provider.
+StoreActivity summarizes Mabuchii's own SQLite turn and summary_report records per provider.
 ```go
 type StoreActivity struct {
 	Provider	string		`json:"provider"`
@@ -768,7 +768,7 @@ Package transcript reads the conversations that agent tools save on disk: what t
 ### Constants
 ```go
 const (
-	// Tail is how much of the end of a conversation is read when Bright first sees it. It
+	// Tail is how much of the end of a conversation is read when Mabuchii first sees it. It
 	// holds hours of work; a file can have hundreds of megabytes.
 	Tail = 8 << 20
 )
@@ -780,7 +780,7 @@ const (
 - `func JoinAnswers(before, more string) string`
 - `func LastAnswer(tool, path string) string` — LastAnswer reads the answer to the last prompt of a conversation, as far as it goes.
 - `func LastWrite(tool, path string) time.Time` — LastWrite is when a tool wrote to a conversation the last time. It reads nothing of it, and is zero when there is no such file.
-- `func Saves(tool string) bool` — Saves reports whether Bright can read the saved conversations of a tool.
+- `func Saves(tool string) bool` — Saves reports whether Mabuchii can read the saved conversations of a tool.
 - `func SessionOf(tool, path string) string` — SessionOf is the ID that a tool gives to the conversation in a file.
 - `func Tool(name string) string` — Tool is the plain name of an agent tool, or "" for anything else.
 - `func Typed(raw string) string` — Typed is what the person typed: the prompt without the text that the tool put around it. It is "" for a message that is only such text.

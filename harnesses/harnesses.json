@@ -28,7 +28,7 @@
         "files": ".claude/projects/*/*.jsonl",
         "sessionStrategy": "filename"
       },
-      "skillDirs": [".claude/skills/bright"],
+      "skillDirs": [".claude/skills/mabuchii"],
       "instructionFiles": [".claude/CLAUDE.md"],
       "toolCategories": {
         "edit": ["Edit", "Write", "MultiEdit", "NotebookEdit"],
@@ -62,7 +62,7 @@
         "files": ".codex/sessions/*/*/*/*.jsonl",
         "sessionStrategy": "uuid_suffix"
       },
-      "skillDirs": [".codex/skills/bright"],
+      "skillDirs": [".codex/skills/mabuchii"],
       "instructionFiles": [".codex/AGENTS.md"],
       "toolCategories": {
         "call": ["function_call", "custom_tool_call"],
@@ -80,7 +80,7 @@
         "timeout": 2000,
         "events": ["BeforeAgent", "AfterAgent", "Notification", "SessionEnd"]
       },
-      "skillDirs": [".gemini/skills/bright"],
+      "skillDirs": [".gemini/skills/mabuchii"],
       "instructionFiles": [".gemini/GEMINI.md", ".gemini/AGENTS.md"]
     },
     {
@@ -113,7 +113,7 @@
         "files": ".gemini/antigravity-cli/brain/*/.system_generated/logs/transcript_full.jsonl",
         "sessionStrategy": "parent_3"
       },
-      "skillDirs": [".gemini/skills/bright"],
+      "skillDirs": [".gemini/skills/mabuchii"],
       "instructionFiles": [".gemini/GEMINI.md", ".gemini/AGENTS.md"],
       "toolCategories": {
         "edit": ["write_file", "edit_file"],

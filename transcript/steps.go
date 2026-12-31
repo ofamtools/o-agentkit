@@ -32,7 +32,7 @@ func OpenSteps(tool, path string, helper bool) (*Reader, error) {
 		return nil, err
 	}
 	if formats[r.tool].steps == nil {
-		return nil, errors.New("Bright cannot tell where " + tool + " works")
+		return nil, errors.New("Mabuchii cannot tell where " + tool + " works")
 	}
 	r.work = &workLog{helper: helper, running: map[string]int{}}
 	return r, nil

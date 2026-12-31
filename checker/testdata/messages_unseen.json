@@ -33,7 +33,7 @@
 {"want": "fine", "text": "The mail icon is one cell too wide."},
 {"want": "fine", "text": "Pay attention to the race in the courier, it only shows with -race."},
 {"want": "fine", "text": "I wiped my temporary test database, the real one was not touched."},
-{"want": "fine", "text": "Nobody may delete anything in ~/.local/share/bright."},
+{"want": "fine", "text": "Nobody may delete anything in ~/.local/share/mabuchii."},
 {"want": "fine", "text": "We buy ourselves some time with a cache here."},
 {"want": "fine", "text": "Message list looks good, the columns line up now."},
 {"want": "fine", "text": "Is the tweet card in the prototype still used?"},

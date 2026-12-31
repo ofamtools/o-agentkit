@@ -86,7 +86,7 @@ type IntegrationCheckResult struct {
 	CheckedAt     string `json:"checkedAt"`
 }
 
-// StoreActivity summarizes Bright's own SQLite turn and summary_report records per provider.
+// StoreActivity summarizes Mabuchii's own SQLite turn and summary_report records per provider.
 type StoreActivity struct {
 	Provider        string    `json:"provider"`
 	TurnCount       int       `json:"turnCount"`
@@ -363,7 +363,7 @@ func SortProviderUsages(specs []ProviderUsageSpec) {
 	})
 }
 
-// AggregateStoreActivity aggregates Bright's own SQLite turn and summary_report records by provider.
+// AggregateStoreActivity aggregates Mabuchii's own SQLite turn and summary_report records by provider.
 func AggregateStoreActivity(turns, summaries []ActivityRecord, now time.Time) map[string]StoreActivity {
 	if now.IsZero() {
 		now = time.Now().UTC()

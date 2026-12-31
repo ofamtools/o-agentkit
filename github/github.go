@@ -127,7 +127,7 @@ func (s *Source) restBaseURL(ctx context.Context) string {
 }
 
 // mayRun reports whether this Source may start gh or reach GitHub.
-// MAB_NO_EXEC (falling back to BRIGHT_NO_EXEC) set to "1" or "0" overrides AllowExec.
+// MAB_NO_EXEC (falling back to MABUCHII_NO_EXEC) set to "1" or "0" overrides AllowExec.
 func (s *Source) mayRun() bool {
 	switch noExecEnv() {
 	case "1":
@@ -142,7 +142,7 @@ func noExecEnv() string {
 	if v := strings.TrimSpace(os.Getenv("MAB_NO_EXEC")); v != "" {
 		return v
 	}
-	return strings.TrimSpace(os.Getenv("BRIGHT_NO_EXEC"))
+	return strings.TrimSpace(os.Getenv("MABUCHII_NO_EXEC"))
 }
 
 // ghLogins reads the logins from gh's own hosts.yml file, without a call to GitHub.

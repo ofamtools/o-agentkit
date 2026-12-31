@@ -140,11 +140,11 @@ func TestProviderUsageGoogleCollector(t *testing.T) {
 	if got.TokensUsed != 2000 {
 		t.Fatalf("tokensUsed = %d, want 2000 (1200 cli + 800 store)", got.TokensUsed)
 	}
-	if got.Source != "agy-cli+local-logs+bright-store" {
-		t.Fatalf("source = %q, want agy-cli+local-logs+bright-store", got.Source)
+	if got.Source != "agy-cli+local-logs+mabuchii-store" {
+		t.Fatalf("source = %q, want agy-cli+local-logs+mabuchii-store", got.Source)
 	}
 
-	for _, envKey := range []string{"BRIGHT_NO_EXEC", "MAB_NO_EXEC"} {
+	for _, envKey := range []string{"MABUCHII_NO_EXEC", "MAB_NO_EXEC"} {
 		execCalled = false
 		noExecOpts := opts
 		noExecOpts.EnvLookup = func(k string) (string, bool) {
@@ -157,8 +157,8 @@ func TestProviderUsageGoogleCollector(t *testing.T) {
 		if execCalled {
 			t.Fatalf("%s=1 must never execute external commands", envKey)
 		}
-		if gotNoExec.Source != "local-logs+bright-store" {
-			t.Fatalf("%s no-exec source = %q, want local-logs+bright-store", envKey, gotNoExec.Source)
+		if gotNoExec.Source != "local-logs+mabuchii-store" {
+			t.Fatalf("%s no-exec source = %q, want local-logs+mabuchii-store", envKey, gotNoExec.Source)
 		}
 		if gotNoExec.Status != providerusage.UsageStatusOK {
 			t.Fatalf("%s no-exec status = %q, want ok (local + store activity)", envKey, gotNoExec.Status)
@@ -215,14 +215,14 @@ func TestProviderUsageAnthropicCollector(t *testing.T) {
 	if got.Status != providerusage.UsageStatusOK {
 		t.Fatalf("status = %q, want ok", got.Status)
 	}
-	if got.Source != "local-logs+bright-store" {
-		t.Fatalf("source = %q, want local-logs+bright-store", got.Source)
+	if got.Source != "local-logs+mabuchii-store" {
+		t.Fatalf("source = %q, want local-logs+mabuchii-store", got.Source)
 	}
 
 	emptyHome := t.TempDir()
 	fallbackOpts := providerusage.ProviderUsageCollectOptions{HomeDir: emptyHome, Now: now, DisableExec: true}
 	fallback := providerusage.CollectProviderUsage(context.Background(), providerusage.ProviderAnthropic, fallbackOpts, act)
-	if fallback.Source != "bright-store" || fallback.TokensUsed != 500 || fallback.Status != providerusage.UsageStatusOK {
+	if fallback.Source != "mabuchii-store" || fallback.TokensUsed != 500 || fallback.Status != providerusage.UsageStatusOK {
 		t.Fatalf("unexpected fallback result: %+v", fallback)
 	}
 }
@@ -265,8 +265,8 @@ func TestProviderUsageOpenAICollector(t *testing.T) {
 	if got.ResetAt == "" {
 		t.Fatalf("expected non-empty RFC3339 resetAt")
 	}
-	if got.Source != "local-logs+bright-store" {
-		t.Fatalf("source = %q, want local-logs+bright-store", got.Source)
+	if got.Source != "local-logs+mabuchii-store" {
+		t.Fatalf("source = %q, want local-logs+mabuchii-store", got.Source)
 	}
 }
 
