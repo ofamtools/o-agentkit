@@ -1,7 +1,10 @@
 // Package secrets detects and redacts API keys, tokens, and private keys.
 package secrets
 
-import "regexp"
+import (
+	"regexp"
+	"strings"
+)
 
 type secretFormat struct {
 	name string
@@ -26,6 +29,8 @@ var secretFormats = []secretFormat{
 
 var (
 	placeholder = regexp.MustCompile(`(?i)example|x{6}|placeholder|your[-_]|\.\.\.|0{8}|1234567`)
+	// hiddenMarker matches redaction placeholders already produced by HideSecrets or HideLikelySecrets.
+	hiddenMarker = regexp.MustCompile(`\[hidden(?:: [^\]]+)?\]`)
 	// perhapsSecret is too vague to hold a message, but nobody outside needs to see it.
 	perhapsSecret = regexp.MustCompile(`(?i)\b[\w-]*(?:password|passwd|passphrase|secret|token|api[-_]?key)["']?\s*(?:[=:]|\bis\b)\s*["']?[^\s"']{6,}|://[^\s/:@]+:[^\s/@]+@|\b[A-Za-z0-9+/_-]{32,}={0,2}`)
 )
@@ -50,7 +55,52 @@ func HideSecrets(text string) string {
 	return text
 }
 
-// HideLikelySecrets also hides what only may be a secret.
+// HideLikelySecrets also hides what only may be a secret without double-redacting
+// existing [hidden] or [hidden: ...] markers.
 func HideLikelySecrets(text string) string {
-	return perhapsSecret.ReplaceAllLiteralString(HideSecrets(text), "[hidden]")
+	redacted := HideSecrets(text)
+	markers := hiddenMarker.FindAllStringIndex(redacted, -1)
+	if len(markers) == 0 {
+		return perhapsSecret.ReplaceAllLiteralString(redacted, "[hidden]")
+	}
+	matches := perhapsSecret.FindAllStringIndex(redacted, -1)
+	if len(matches) == 0 {
+		return redacted
+	}
+	var out strings.Builder
+	out.Grow(len(redacted))
+	cursor := 0
+	for _, m := range matches {
+		start, end := m[0], m[1]
+		if start < cursor {
+			continue
+		}
+		overlapStart := -1
+		for _, hm := range markers {
+			if hm[1] <= start {
+				continue
+			}
+			if hm[0] >= end {
+				break
+			}
+			overlapStart = hm[0]
+			break
+		}
+		if overlapStart < 0 {
+			out.WriteString(redacted[cursor:start])
+			out.WriteString("[hidden]")
+			cursor = end
+			continue
+		}
+		if overlapStart > start {
+			prefix := redacted[start:overlapStart]
+			if perhapsSecret.MatchString(prefix) {
+				out.WriteString(redacted[cursor:start])
+				out.WriteString(perhapsSecret.ReplaceAllLiteralString(prefix, "[hidden]"))
+				cursor = overlapStart
+			}
+		}
+	}
+	out.WriteString(redacted[cursor:])
+	return out.String()
 }

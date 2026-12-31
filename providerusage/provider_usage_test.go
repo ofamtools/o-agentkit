@@ -144,23 +144,25 @@ func TestProviderUsageGoogleCollector(t *testing.T) {
 		t.Fatalf("source = %q, want agy-cli+local-logs+bright-store", got.Source)
 	}
 
-	execCalled = false
-	noExecOpts := opts
-	noExecOpts.EnvLookup = func(k string) (string, bool) {
-		if k == "BRIGHT_NO_EXEC" {
-			return "1", true
+	for _, envKey := range []string{"BRIGHT_NO_EXEC", "MAB_NO_EXEC"} {
+		execCalled = false
+		noExecOpts := opts
+		noExecOpts.EnvLookup = func(k string) (string, bool) {
+			if k == envKey {
+				return "1", true
+			}
+			return "", false
 		}
-		return "", false
-	}
-	gotNoExec := providerusage.CollectProviderUsage(context.Background(), providerusage.ProviderGoogle, noExecOpts, act)
-	if execCalled {
-		t.Fatalf("BRIGHT_NO_EXEC=1 must never execute external commands")
-	}
-	if gotNoExec.Source != "local-logs+bright-store" {
-		t.Fatalf("no-exec source = %q, want local-logs+bright-store", gotNoExec.Source)
-	}
-	if gotNoExec.Status != providerusage.UsageStatusOK {
-		t.Fatalf("no-exec status = %q, want ok (local + store activity)", gotNoExec.Status)
+		gotNoExec := providerusage.CollectProviderUsage(context.Background(), providerusage.ProviderGoogle, noExecOpts, act)
+		if execCalled {
+			t.Fatalf("%s=1 must never execute external commands", envKey)
+		}
+		if gotNoExec.Source != "local-logs+bright-store" {
+			t.Fatalf("%s no-exec source = %q, want local-logs+bright-store", envKey, gotNoExec.Source)
+		}
+		if gotNoExec.Status != providerusage.UsageStatusOK {
+			t.Fatalf("%s no-exec status = %q, want ok (local + store activity)", envKey, gotNoExec.Status)
+		}
 	}
 }
 

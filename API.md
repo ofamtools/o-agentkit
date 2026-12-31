@@ -450,7 +450,7 @@ type Item struct {
 Package secrets detects and redacts API keys, tokens, and private keys.
 
 ### Functions
-- `func HideLikelySecrets(text string) string` — HideLikelySecrets also hides what only may be a secret.
+- `func HideLikelySecrets(text string) string` — HideLikelySecrets also hides what only may be a secret without double-redacting existing [hidden] or [hidden: ...] markers.
 - `func HideSecrets(text string) string` — HideSecrets replaces every secret in a known format, for a screen.
 - `func SecretIn(text string) string` — SecretIn names the first secret in a text, or is empty. The value itself is never in the name.
 

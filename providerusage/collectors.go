@@ -57,6 +57,9 @@ func normalizeCollectOptions(opts ProviderUsageCollectOptions) ProviderUsageColl
 	if v, ok := opts.EnvLookup("BRIGHT_NO_EXEC"); ok && truthy(v) {
 		opts.DisableExec = true
 	}
+	if v, ok := opts.EnvLookup("MAB_NO_EXEC"); ok && truthy(v) {
+		opts.DisableExec = true
+	}
 	return opts
 }
 
