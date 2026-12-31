@@ -161,6 +161,231 @@ type Config struct {
 ```
 
 
+## `ofam.dev/o-agentkit/github` (`package github`)
+
+Package github reads pull requests, reviews, CI checks, and diffs from GitHub.
+
+### Constants
+```go
+const (
+	FilesPull	= "pull"
+	FilesCommit	= "commit"
+)
+const (
+	LetterAdded	= "A"
+	LetterModified	= "M"
+	LetterDeleted	= "D"
+	LetterRenamed	= "R"
+)
+const (
+	CheckPassed	= "passed"
+	CheckFailed	= "failed"
+	CheckRunning	= "running"
+	CheckSkipped	= "skipped"
+)
+const ItemKindPR = "pr"
+const SourceName = "github"
+```
+
+### Functions
+- `func HostLogins(hosts string) []string` — HostLogins returns the logins of github.com in the text of gh's hosts.yml file, the active one first.
+- `func ParsePullPath(address string) (string, bool)` — ParsePullPath extracts the GitHub REST API path ("/repos/<owner>/<repo>/pulls/<num>") from a pull request web URL.
+- `func SanitizeText(text string) string` — SanitizeText makes untrusted text safe to display on a single line: line breaks and tabs become spaces, control characters and Unicode bidi/BOM marks are stripped, and runs of w...
+
+### Types
+#### `type ChangedFile`
+ChangedFile is one changed file in a pull request or commit.
+```go
+type ChangedFile struct {
+	Path		string	`json:"path"`
+	OldPath		string	`json:"oldPath,omitempty"`
+	Letter		string	`json:"letter"`
+	Added		int	`json:"added"`
+	Removed		int	`json:"removed"`
+	Uncounted	string	`json:"uncounted,omitempty"`
+}
+```
+
+#### `type Check`
+Check is one CI check run or commit status context on the newest commit of a pull request.
+```go
+type Check struct {
+	Name	string	`json:"name"`
+	State	string	`json:"state"`
+	Note	string	`json:"note,omitempty"`
+	URL	string	`json:"url,omitempty"`
+}
+```
+
+#### `type Comment`
+Comment is a review, issue comment, or review-thread opening comment on a pull request. Text is authored by external users and must be treated as untrusted data.
+```go
+type Comment struct {
+	Who		string		`json:"who"`
+	At		time.Time	`json:"at"`
+	Kind		string		`json:"kind"`
+	State		string		`json:"state,omitempty"`
+	Path		string		`json:"path,omitempty"`
+	Line		int		`json:"line,omitempty"`
+	Text		string		`json:"text"`
+	Replies		int		`json:"replies,omitempty"`
+	Resolved	bool		`json:"resolved,omitempty"`
+}
+```
+
+#### `type Commit`
+Commit is one commit belonging to a pull request.
+```go
+type Commit struct {
+	Hash	string		`json:"hash"`
+	Subject	string		`json:"subject"`
+	Author	string		`json:"author,omitempty"`
+	At	time.Time	`json:"at"`
+	Merge	bool		`json:"merge,omitempty"`
+}
+```
+- `func (c Commit) Short() string` — Short returns up to the first 7 characters of the commit hash.
+
+#### `type CommitList`
+CommitList is a list of commits ordered newest first, with truncation metadata.
+```go
+type CommitList struct {
+	Source	string		`json:"source"`
+	Commits	[]Commit	`json:"commits,omitempty"`
+	Count	int		`json:"count"`
+	LeftOut	[]string	`json:"leftOut,omitempty"`
+}
+```
+- `func NewCommitList(source string, commits []Commit, count int, leftOut []string) CommitList` — NewCommitList builds a CommitList, ensuring Count is at least len(commits).
+
+#### `type FileList`
+FileList aggregates changed files along with total line counts and truncation notes.
+```go
+type FileList struct {
+	Source	FileSource	`json:"source"`
+	Files	[]ChangedFile	`json:"files,omitempty"`
+	Count	int		`json:"count"`
+	Added	int		`json:"added"`
+	Removed	int		`json:"removed"`
+	LeftOut	[]string	`json:"leftOut,omitempty"`
+}
+```
+- `func NewFileList(from FileSource, files []ChangedFile, count int, leftOut []string) FileList` — NewFileList sums added/removed lines and ensures Count is at least len(files).
+
+#### `type FileSource`
+FileSource identifies where a FileList came from (e.g. pull:<url> or commit:<hash>).
+```go
+type FileSource struct {
+	Kind	string	`json:"kind"`
+	ID	string	`json:"id"`
+	To	string	`json:"to,omitempty"`
+	Dir	string	`json:"dir,omitempty"`
+}
+```
+- `func (s FileSource) Name() string` — Name formats the FileSource as "kind:id" or "kind:id..to".
+
+#### `type Item`
+Item is one pull request snapshot or gone-status delta produced by Read.
+```go
+type Item struct {
+	Kind	string
+	KeyProp	string
+	Key	string
+	Props	map[string]any
+	Gone	bool
+	Pull	*PullRequest
+}
+```
+
+#### `type PullDetail`
+PullDetail holds the full read-only view of one pull request (or one commit of it): description, changed files and truncated patches, commits, checks, and comments.
+```go
+type PullDetail struct {
+	URL		string			`json:"url"`
+	Text		string			`json:"text,omitempty"`
+	Files		FileList		`json:"files"`
+	Patches		map[string]string	`json:"patches,omitempty"`
+	Commits		CommitList		`json:"commits"`
+	Checks		[]Check			`json:"checks,omitempty"`
+	Comments	[]Comment		`json:"comments,omitempty"`
+}
+```
+
+#### `type PullRequest`
+PullRequest is the normalized summary of an open pull request as seen by one login.
+```go
+type PullRequest struct {
+	URL		string		`json:"url"`
+	Number		int		`json:"number"`
+	Title		string		`json:"title"`
+	Repo		string		`json:"repo"`
+	Branch		string		`json:"branch"`
+	Base		string		`json:"base"`
+	HeadCommit	string		`json:"headCommit"`
+	Author		string		`json:"author"`
+	Mine		bool		`json:"mine"`
+	Draft		bool		`json:"draft"`
+	Added		int		`json:"added"`
+	Removed		int		`json:"removed"`
+	Files		int		`json:"files"`
+	CreatedOn	string		`json:"createdOn"`
+	ChangedAt	string		`json:"changedAt"`
+	ReviewDecision	string		`json:"reviewDecision"`
+	Mergeable	string		`json:"mergeable"`
+	Checks		string		`json:"checks"`
+	ChecksFailed	int		`json:"checksFailed"`
+	ChecksPending	int		`json:"checksPending"`
+	ChecksTotal	int		`json:"checksTotal"`
+	PushedAt	string		`json:"pushedAt"`
+	ReviewAsked	string		`json:"reviewAsked"`
+	ReviewTeam	string		`json:"reviewTeam"`
+	Reviewers	[]string	`json:"reviewers,omitempty"`
+	MyReview	string		`json:"myReview"`
+	MyReviewAt	string		`json:"myReviewAt"`
+	AskedAt		string		`json:"askedAt"`
+	OpenComments	int		`json:"openComments"`
+	Commenters	[]string	`json:"commenters,omitempty"`
+	Status		string		`json:"status"`
+}
+```
+- `func (p PullRequest) Props() map[string]any` — Props returns the pull request fields as a flat record-property map suitable for generic record stores and diffing watchers.
+
+#### `type Refusal`
+Refusal reports that GitHub rejected the login credentials (HTTP 401). Callers may pause polling for that login until the user re-authenticates.
+```go
+type Refusal string
+```
+- `func (r Refusal) Error() string`
+
+#### `type Result`
+Result is what one read found, and what it cost in GitHub API rate-limit units.
+```go
+type Result struct {
+	Items		[]Item
+	Used, Left, Max	int
+}
+```
+
+#### `type Source`
+Source reads GitHub pull requests and pull request details on behalf of gh logins. Strictly encapsulated: zero exported fields.
+```go
+type Source struct {
+	// contains filtered or unexported fields
+}
+```
+- `func New() *Source` — New returns a Source using the logins and tokens of gh. It reads nothing before AllowExec.
+- `func NewWith(url string, logins func() ([]string, error), token func(context.Context, string) (string, error)) *Source` — NewWith returns a Source wired to a custom GraphQL endpoint URL and custom login/token providers, primarily for tests or alternative authentication sources.
+- `func NewWithConfig(cfg func(context.Context) ghcli.Config) *Source` — NewWithConfig returns a Source using gh settings read dynamically before each call. It reads nothing before AllowExec.
+- `func (s *Source) Accounts(ctx context.Context) ([]string, error)` — Accounts returns the logins this Source can read as without contacting GitHub.
+- `func (s *Source) AllowExec()` — AllowExec lets this Source run gh and reach GitHub. Call it before the first read.
+- `func (s *Source) Detail(ctx context.Context, login, address string) (PullDetail, Result, error)` — Detail reads one pull request in full: its files with truncated patches, commits, checks, and comments. With #<hash> after the URL it reads only the files of that commit.
+- `func (s *Source) DetailJSON(ctx context.Context, login, address string) ([]byte, Result, error)` — DetailJSON reads one pull request (or commit via #<hash>) and returns its PullDetail as JSON.
+- `func (s *Source) Name() string` — Name returns SourceName ("github").
+- `func (s *Source) Read(ctx context.Context, login string, open []string) (Result, error)` — Read reads the open pull requests of one login: its own, and those that ask it for a review or that it reviewed.
+- `func (s *Source) SetHTTPClient(c *http.Client)` — SetHTTPClient replaces the HTTP client used for GitHub API requests.
+- `func (s *Source) SetUserAgent(ua string)` — SetUserAgent overrides the User-Agent header sent on GitHub HTTP requests.
+
+
 ## `ofam.dev/o-agentkit/harnesses` (`package harnesses`)
 
 ### Functions
