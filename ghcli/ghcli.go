@@ -26,7 +26,7 @@ func ResolveBin(cfg Config) (string, error) {
 	if raw == "" {
 		return exec.LookPath("gh")
 	}
-	resolved := resolveCwd(raw)
+	resolved := ResolveCwd(raw)
 	if info, err := os.Stat(resolved); err == nil && info.IsDir() {
 		resolved = filepath.Join(resolved, "gh")
 	}
@@ -37,10 +37,10 @@ func ResolveBin(cfg Config) (string, error) {
 // cfg.ConfigDir -> $GH_CONFIG_DIR -> $XDG_CONFIG_HOME/gh -> ~/.config/gh.
 func ConfigDir(cfg Config) (string, error) {
 	if raw := strings.TrimSpace(cfg.ConfigDir); raw != "" {
-		return resolveCwd(raw), nil
+		return ResolveCwd(raw), nil
 	}
 	if dir := strings.TrimSpace(os.Getenv("GH_CONFIG_DIR")); dir != "" {
-		return resolveCwd(dir), nil
+		return ResolveCwd(dir), nil
 	}
 	base := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME"))
 	if base == "" {
@@ -72,14 +72,14 @@ func Command(ctx context.Context, cfg Config, dir string, args ...string) (*exec
 		return nil, "", fmt.Errorf("gh executable not found (%w)", err)
 	}
 	cmd := exec.CommandContext(ctx, bin, args...)
-	if resolvedDir := strings.TrimSpace(resolveCwd(dir)); resolvedDir != "" {
+	if resolvedDir := strings.TrimSpace(ResolveCwd(dir)); resolvedDir != "" {
 		cmd.Dir = resolvedDir
-	} else if cfgDir := strings.TrimSpace(resolveCwd(cfg.Cwd)); cfgDir != "" {
+	} else if cfgDir := strings.TrimSpace(ResolveCwd(cfg.Cwd)); cfgDir != "" {
 		cmd.Dir = cfgDir
 	}
 	overrides := map[string]string{}
 	if cfgDir := strings.TrimSpace(cfg.ConfigDir); cfgDir != "" {
-		overrides["GH_CONFIG_DIR"] = resolveCwd(cfgDir)
+		overrides["GH_CONFIG_DIR"] = ResolveCwd(cfgDir)
 	}
 	if host := strings.TrimSpace(cfg.Host); host != "" {
 		overrides["GH_HOST"] = host
@@ -177,7 +177,7 @@ func applyEnvOverrides(base []string, overrides map[string]string) []string {
 	return out
 }
 
-func resolveCwd(dir string) string {
+func ResolveCwd(dir string) string {
 	dir = strings.TrimSpace(dir)
 	if dir != "~" && !strings.HasPrefix(dir, "~/") {
 		return dir

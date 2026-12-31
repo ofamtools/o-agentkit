@@ -49,7 +49,7 @@ func (x *Exchange) Said() []string { return slices.Clone(x.said) }
 func (x *Exchange) Answer() string {
 	answer := ""
 	for _, text := range x.finals {
-		answer = joinAnswers(answer, text)
+		answer = JoinAnswers(answer, text)
 	}
 	return answer
 }
@@ -286,7 +286,7 @@ func (c *conversation) count() int { return len(c.list) }
 
 const answerGoesOn = "\n\n---\n*Continued*\n\n"
 
-func joinAnswers(before, more string) string {
+func JoinAnswers(before, more string) string {
 	before, more = strings.TrimSpace(before), strings.TrimSpace(more)
 	switch {
 	case more == "" || before == more || strings.HasSuffix(before, answerGoesOn+more):

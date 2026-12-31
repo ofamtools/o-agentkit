@@ -7,7 +7,7 @@ import (
 )
 
 func TestEncapsulation(t *testing.T) {
-	registry := map[string][]string{"recover/recover.go": {"Budget"}}
+	registry := map[string][]string{"recover/recover.go": {"Budget"}, "stagger/stagger.go": {"Gate"}}
 	v1, err := archtest.CheckStatefulStructs(".", registry)
 	if err != nil {
 		t.Fatal(err)

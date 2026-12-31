@@ -2,6 +2,60 @@
 
 Generated stripped-down Go API summary for agents (`apidoc`).
 
+## `ofam.dev/o-agentkit/agenttasks` (`package agenttasks`)
+
+Package agenttasks prepares exchanges for a helper and reads its proposed work history. Record IDs and writes belong to the caller.
+
+### Functions
+- `func Input(known []ExistingTask, exchanges []Exchange, prepare func(a, b string) (string, string)) string` — Input numbers both lists from one and optionally prepares each pair of text strings (for example redacting secrets and enforcing a text budget).
+- `func SystemPrompt(allowedStatuses []string) string` — SystemPrompt returns the system prompt instructing the helper to extract agent tasks with statuses constrained to allowedStatuses.
+
+### Types
+#### `type Exchange`
+Exchange is a single prompt/answer pair inspected for work requests.
+```go
+type Exchange struct {
+	Prompt	string	`json:"prompt"`
+	Answer	string	`json:"answer"`
+}
+```
+
+#### `type ExistingTask`
+ExistingTask is a previously extracted task included for follow-up matching.
+```go
+type ExistingTask struct {
+	Title	string	`json:"title"`
+	Request	string	`json:"request"`
+}
+```
+
+#### `type Reply`
+Reply is a parsed batch of extracted tasks and optional helper cost.
+```go
+type Reply struct {
+	Tasks	[]Task	`json:"tasks"`
+	Cost	float64	`json:"total_cost_usd,omitempty"`
+}
+```
+- `func ParseReply(raw string, allowedStatuses []string) (Reply, error)` — ParseReply accepts a helper envelope or a direct answer, including fenced JSON.
+
+#### `type Task`
+Task refers to known task N, or to a batch-local Group when N is zero. Exchange is one-based. Only the caller can check the indices and highlight against the exact inputs it sent.
+```go
+type Task struct {
+	Exchange	int	`json:"exchange"`
+	N		int	`json:"n"`
+	Group		string	`json:"group,omitempty"`
+	Title		string	`json:"title"`
+	Request		string	`json:"request"`
+	Highlight	string	`json:"highlight"`
+	Status		string	`json:"status"`
+	Update		string	`json:"update"`
+}
+```
+- `func (t *Task) UnmarshalJSON(raw []byte) error` — UnmarshalJSON accepts quoted numeric indices sometimes emitted by small models.
+
+
 ## `ofam.dev/o-agentkit/bisect` (`package bisect`)
 
 Package bisect locates a breaking branch among candidates in O(log N) probes, checking the full merged set first so flakes finish in O(1) and on-top commits in 2 probes.
@@ -92,6 +146,7 @@ Package ghcli centralizes how Bright locates, configures, and invokes the GitHub
 - `func Host(cfg Config) string` — Host returns the GitHub hostname: cfg.Host -> $GH_HOST -> "github.com".
 - `func HostLogins(hosts, host string) []string` — HostLogins parses the logins for host (default "github.com") from gh's hosts.yml text, placing the active user first.
 - `func ResolveBin(cfg Config) (string, error)` — ResolveBin resolves the gh executable path from cfg.Bin (accepting an executable path, a directory containing gh, or a command name on PATH), or LookPath("gh") when empty.
+- `func ResolveCwd(dir string) string`
 
 ### Types
 #### `type Config`
@@ -194,11 +249,17 @@ const (
 	IntegrationStatusError		= "error"
 	IntegrationStatusDisabled	= "disabled"
 )
+const (
+	// UnreportedPct marks a quota window that a provider does not report locally,
+	// distinguishing "unavailable" from a genuine 0% utilization reading.
+	UnreportedPct = -1
+)
 ```
 
 ### Functions
 - `func AggregateStoreActivity(turns, summaries []ActivityRecord, now time.Time) map[string]StoreActivity` — AggregateStoreActivity aggregates Bright's own SQLite turn and summary_report records by provider.
 - `func ComputeUsageStatus(dailyPct, weeklyPct, sessionPct float64, hasQuota, hasActivity bool) string` — ComputeUsageStatus maps usage percentages and observed activity into a canonical status.
+- `func FormatRefreshMessage(specs []ProviderUsageSpec, warnings, exhausted []string) string` — FormatRefreshMessage builds a short, unclipped status-bar summary for usage.refresh.
 - `func FormatUsageSummaryLine(spec ProviderUsageSpec) string` — FormatUsageSummaryLine produces a compact scannable single-line breakdown for one provider.
 - `func IsKnownProvider(raw string) bool` — IsKnownProvider reports whether raw maps to one of the three built-in AI providers.
 - `func KnownProviders() []string` — KnownProviders returns the canonical provider order (Google prioritized first).
@@ -304,6 +365,7 @@ type ProviderUsageSpec struct {
 	SummaryCount	int	`json:"summaryCount,omitempty"`
 }
 ```
+- `func CollectEnriched(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) (ProviderUsageSpec, map[string]any)` — CollectEnriched runs local read-only collection once for provider, merges store activity, and returns both the canonical ProviderUsageSpec and the full typed property map persis...
 - `func CollectProviderUsage(ctx context.Context, provider string, opts ProviderUsageCollectOptions, activity StoreActivity) ProviderUsageSpec` — CollectProviderUsage runs the read-only local collector for one provider and merges Bright store activity.
 - `func ParseProviderUsage(rec ActivityRecord) ProviderUsageSpec` — ParseProviderUsage parses a kind="provider_usage" Record into a ProviderUsageSpec.
 - `func (s ProviderUsageSpec) ToProps() map[string]any` — ToProps converts ProviderUsageSpec into store record properties.
@@ -455,6 +517,25 @@ Package secrets detects and redacts API keys, tokens, and private keys.
 - `func SecretIn(text string) string` — SecretIn names the first secret in a text, or is empty. The value itself is never in the name.
 
 
+## `ofam.dev/o-agentkit/stagger` (`package stagger`)
+
+Package stagger serializes and spaces background helper starts while allowing waiting callers to cancel cleanly.
+
+### Functions
+- `func Wait(ctx context.Context, delay time.Duration) error` — Wait pauses for delay or until ctx is cancelled.
+
+### Types
+#### `type Gate`
+Gate spaces helper starts so only the caller at the head of the queue needs a timer.
+```go
+type Gate struct {
+	// contains filtered or unexported fields
+}
+```
+- `func New() *Gate` — New returns a Gate ready to coordinate helper starts.
+- `func (g *Gate) Start(ctx context.Context, normal, overlap time.Duration) (func(), error)` — Start waits until the required spacing since the previous start has elapsed (using overlap when callers queued or another call is still active) and returns a finish callback tha...
+
+
 ## `ofam.dev/o-agentkit/transcript` (`package transcript`)
 
 Package transcript reads the conversations that agent tools save on disk: what the person asked, and what the agent answered. It only reads.
@@ -471,6 +552,7 @@ const (
 ### Functions
 - `func Find(home, tool string, since time.Time) []string` — Find lists the conversations of a tool that were written to since a time, newest first.
 - `func Helpers(tool, path string) map[string]string` — Helpers are the conversations of the subagents of one, with their names where the tool saves them. Claude keeps them in a folder beside it.
+- `func JoinAnswers(before, more string) string`
 - `func LastAnswer(tool, path string) string` — LastAnswer reads the answer to the last prompt of a conversation, as far as it goes.
 - `func LastWrite(tool, path string) time.Time` — LastWrite is when a tool wrote to a conversation the last time. It reads nothing of it, and is zero when there is no such file.
 - `func Saves(tool string) bool` — Saves reports whether Bright can read the saved conversations of a tool.
